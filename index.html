@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manajer Farm Islami</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:#ecfdf3;color:#1f2937;color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ar{font-family:"Amiri","Traditional Arabic",serif;direction:rtl;line-height:2}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState}=React;const html=htm.bind(React.createElement);
+const AY={
+ a190:{ar:"إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِّأُولِي الْأَلْبَابِ",id:"Sesungguhnya pada penciptaan langit dan bumi, dan pergantian malam dan siang terdapat tanda-tanda (kebesaran Allah) bagi orang yang berakal.",s:"Q.S. Ali Imran/3: 190"},
+ a191:{ar:"الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ",id:"(Yaitu) orang-orang yang mengingat Allah sambil berdiri, duduk, atau berbaring, dan memikirkan tentang penciptaan langit dan bumi (seraya berkata), “Ya Tuhan kami, tidaklah Engkau menciptakan semua ini sia-sia.”",s:"Q.S. Ali Imran/3: 191"},
+ r33:{ar:"يَا مَعْشَرَ الْجِنِّ وَالْإِنسِ إِنِ اسْتَطَعْتُمْ أَن تَنفُذُوا مِنْ أَقْطَارِ السَّمَاوَاتِ وَالْأَرْضِ فَانفُذُوا ۚ لَا تَنفُذُونَ إِلَّا بِسُلْطَانٍ",id:"Wahai golongan jin dan manusia, jika kamu mampu menembus penjuru langit dan bumi, maka tembuslah. Kamu tidak akan mampu menembusnya kecuali dengan kekuatan (ilmu dan teknologi).",s:"Q.S. Ar-Rahman/55: 33"}
+};
+// opsi: [teks, [berkah,hasil,iptek], umpanbalik]
+const CASES=[
+{ic:"🌽",t:"Kasus 1: Kekeringan di Lahan Jagung",k:"Pertanian",
+ obs:"Sudah 3 minggu tanpa hujan. Daun jagung menggulung, tanah retak, dan hasil panen terancam turun 50%. Para pekerja mulai panik. Amati dulu: apa tanda-tanda alamnya dan apa penyebabnya?",
+ tech:[["Pasang sensor kelembapan tanah + irigasi tetes terjadwal dari embung",[5,25,25],"Tepat! Air diberikan sesuai kebutuhan akar, hemat, dan terukur."],
+  ["Siram banjir sebanyak-banyaknya tiap tengah hari tanpa mengukur",[-5,5,-5],"Boros air, banyak menguap, dan tidak berbasis data."],
+  ["Panggil pawang hujan dan menunggu saja tanpa usaha lain",[-10,-15,-15],"Ini mitos. Berdoa dianjurkan, tetapi harus disertai ikhtiar ilmiah."],
+  ["Ikuti video viral “pupuk ajaib 1 sendok bikin tahan kering”",[-5,-15,-20],"Hoaks! Klaim tanpa bukti uji bisa merugikan. Selalu verifikasi (tabayyun)."]],
+ dal:[["a190","Allah menyuruh kita mengamati tanda-tanda alam dan berpikir dengan akal (ulul albab) sebelum bertindak.",[20,0,10],true],
+  ["x","Ayat tawakal saja sudah cukup, jadi tidak perlu teknologi atau data.",[-10,0,-10],false],
+  ["x","Tidak perlu dalil; urusan lahan hanya soal untung rugi.",[-15,0,-5],false]],
+ fb:"Ayat ini mengajak kita men-tafakur-i fenomena alam (cuaca, tanah, air) dengan akal, lalu bertindak dengan data. Sensor dan irigasi pintar adalah bentuk ikhtiar, bukan lawan dari tawakal."},
+{ic:"🐔",t:"Kasus 2: Wabah Penyakit Ayam",k:"Peternakan",
+ obs:"Dalam 2 hari, 60 dari 1.000 ayam petelur mati mendadak. Gejalanya lesu, diare putih, dan produksi telur anjlok. Kandang sebelah mulai menunjukkan gejala serupa.",
+ tech:[["Isolasi ayam sakit, terapkan biosecurity, uji laboratorium/dokter hewan, lalu vaksinasi",[5,25,25],"Tepat! Diagnosis berbasis laboratorium mencegah penularan dan salah obat."],
+  ["Jual cepat ayam yang sakit ke pasar sebelum mati",[-25,10,-10],"Merugikan orang lain dan menyebarkan penyakit. Ini bertentangan dengan nilai amanah."],
+  ["Beri antibiotik dosis asal-asalan ke seluruh ayam",[-5,-10,-10],"Berisiko resistensi dan residu. Tanpa diagnosis, ini bukan solusi."],
+  ["Percaya kabar bahwa ayam mati karena “kiriman gaib”, lalu ritual tolak bala",[-10,-15,-20],"Mitos. Penyakit memiliki penyebab ilmiah yang bisa diteliti."]],
+ dal:[["r33","Manusia mampu “menembus” batas hanya dengan sultan (ilmu dan teknologi), sehingga kita didorong menguasai sains seperti kedokteran hewan.",[20,0,10],true],
+  ["x","Penyakit ternak adalah takdir mutlak, jadi tidak perlu diobati.",[-15,0,-10],false],
+  ["x","Dalil hanya untuk ibadah ritual, tidak ada hubungannya dengan peternakan.",[-10,0,-5],false]],
+ fb:"Sultan dalam Ar-Rahman 33 ditafsirkan sebagai ilmu dan kekuatan. Menguasai laboratorium, vaksin, dan manajemen biosecurity adalah wujud mengamalkan ayat ini."},
+{ic:"♻️",t:"Kasus 3: Integrasi Tanaman dan Ternak",k:"Terpadu",
+ obs:"Biaya pakan melonjak. Kotoran ayam menumpuk dan berbau, sementara jerami dan tongkol jagung hasil panen hanya dibakar. Warga sekitar mulai mengeluh polusi.",
+ tech:[["Olah kotoran jadi kompos/biogas, dan fermentasi jerami jagung menjadi pakan ternak (sistem sirkular)",[10,25,25],"Tepat! Limbah satu unit menjadi sumber daya unit lain: hemat dan ramah lingkungan."],
+  ["Buang kotoran ke sungai dan bakar semua jerami",[-25,-5,-15],"Mencemari lingkungan dan merugikan warga. Ini termasuk berbuat kerusakan (fasad)."],
+  ["Beli pakan pabrikan mahal dengan berutang dan abaikan limbah",[-5,-10,-5],"Biaya membengkak dan masalah limbah tetap ada."],
+  ["Ikuti saran “campur kapur ajaib” tanpa uji dari grup chat",[-5,-15,-20],"Hoaks, tidak teruji. Uji skala kecil dulu."]],
+ dal:[["a191","“Tidaklah Engkau ciptakan semua ini sia-sia”: tidak ada yang sia-sia, sehingga limbah pun bisa dimanfaatkan dengan ilmu dan akal.",[20,0,10],true],
+  ["x","Limbah dan sampah memang bagian dari peternakan, biarkan saja.",[-15,0,-5],false],
+  ["x","Ilmu duniawi tidak penting; cukup menunggu rezeki datang.",[-10,0,-10],false]],
+ fb:"Ali Imran 191 mengajak berzikir sekaligus berpikir. Menyadari bahwa ciptaan Allah tidak sia-sia melahirkan inovasi: limbah menjadi kompos, biogas, dan pakan."}
+];
+const cl=v=>Math.max(0,Math.min(100,v));
+function Bar({l,v,c,ic}){return html`<div class="flex-1"><div class="text-[11px] font-semibold text-emerald-900 flex justify-between"><span>${ic} ${l}</span><span>${v}</span></div><div class="h-2.5 rounded-full bg-emerald-100 overflow-hidden"><div class=${"h-full rounded-full transition-all duration-700 "+c} style=${{width:v+"%"}}></div></div></div>`}
+function App(){
+ const [i,setI]=useState(-1);const [ph,setPh]=useState("obs");
+ const [st,setSt]=useState({b:50,h:50,p:50});const [msg,setMsg]=useState(null);const [log,setLog]=useState([]);
+ const add=(d,k)=>setSt(s=>({b:cl(s.b+d[0]),h:cl(s.h+d[1]),p:cl(s.p+d[2])}));
+ const reset=()=>{setI(-1);setPh("obs");setSt({b:50,h:50,p:50});setMsg(null);setLog([])};
+ const bars=html`<div class="flex gap-3 px-4 py-3 bg-white/80 sticky top-0 z-10 border-b border-emerald-200">
+  <${Bar} l="Keberkahan" v=${st.b} c="bg-amber-400" ic="🌙"/><${Bar} l="Hasil" v=${st.h} c="bg-emerald-500" ic="🌾"/><${Bar} l="IPTEK" v=${st.p} c="bg-sky-500" ic="🔬"/></div>`;
+ if(i===-1) return html`<div class="min-h-screen flex items-center justify-center p-5"><div class="max-w-md w-full bg-white rounded-3xl shadow-lg p-6 text-center border border-emerald-200">
+  <div class="text-5xl mb-2">🌾🐔🕌</div><h1 class="text-2xl font-bold text-emerald-800">Manajer Farm Islami</h1>
+  <p class="text-sm text-emerald-700 mt-1">Simulasi Berpikir Kritis dan Cinta IPTEK</p>
+  <p class="text-sm text-gray-700 mt-4 text-left">Kamu adalah manajer muda sebuah farm modern. Hadapi 3 krisis: <b>amati (tafakur)</b>, <b>pilih solusi sains</b> (waspada mitos dan hoaks), lalu <b>pilih dalil</b> yang tepat dari Q.S. Ali Imran 190-191 dan Ar-Rahman 33.</p>
+  <button onClick=${()=>setI(0)} class="mt-5 w-full py-3 rounded-2xl bg-emerald-600 text-white font-semibold active:scale-95">Mulai Bertugas</button></div></div>`;
+ if(i>=CASES.length){const tot=st.b+st.h+st.p;const g=tot>=240?["🏅 Manajer Ulul Albab","Kamu berpikir kritis, memakai IPTEK, dan bersandar pada dalil dengan tepat."]:tot>=170?["👍 Manajer Berkembang","Cukup baik. Latih lagi membedakan sains dari mitos dan hoaks."]:["📚 Manajer Pemula","Ayo ulangi dan perhatikan feedback tiap kasus."];
+  return html`<div class="max-w-md mx-auto">${bars}<div class="p-5 text-center"><div class="text-5xl">🏆</div><h2 class="text-xl font-bold text-emerald-800 mt-2">${g[0]}</h2><p class="text-sm text-gray-700 mt-1">${g[1]}</p>
+  <div class="mt-4 text-left space-y-2">${log.map((l,k)=>html`<div class="bg-white rounded-xl p-3 text-xs border border-emerald-100"><b>${CASES[k].t}</b><br/>Solusi: ${l[0]?"✅ tepat":"❌ kurang tepat"} · Dalil: ${l[1]?"✅ tepat":"❌ kurang tepat"}</div>`)}</div>
+  <p class="text-xs text-gray-600 mt-4">Refleksi: tulis satu kebiasaan berpikir kritis yang akan kamu terapkan di praktik jurusanmu.</p>
+  <button onClick=${reset} class="mt-4 w-full py-3 rounded-2xl bg-emerald-600 text-white font-semibold">Main Lagi</button></div></div>`}
+ const C=CASES[i];
+ return html`<div class="max-w-md mx-auto pb-10">${bars}<div class="p-4">
+  <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-lime-500 text-white p-4"><div class="text-xs opacity-90">${C.k} · Kasus ${i+1}/3</div><div class="text-lg font-bold">${C.ic} ${C.t}</div></div>
+  ${ph==="obs"&&html`<div class="mt-4 bg-white rounded-2xl p-4 border border-emerald-100"><div class="text-xs font-semibold text-emerald-700">FASE 1 · OBSERVASI (TAFAKUR)</div><p class="text-sm text-gray-800 mt-2">${C.obs}</p>
+   <button onClick=${()=>setPh("tech")} class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">Analisis Solusi →</button></div>`}
+  ${ph==="tech"&&html`<div class="mt-4"><div class="text-xs font-semibold text-emerald-700 mb-2">FASE 2 · ANALISIS IPTEK: pilih tindakan</div>
+   ${C.tech.map((o,k)=>html`<button key=${k} onClick=${()=>{add(o[1]);setMsg({t:o[2],ok:k===0});setLog(l=>{const n=[...l];n[i]=[k===0,false];return n});setPh("techfb")}} class="w-full text-left text-sm bg-white rounded-xl p-3 mb-2 border border-emerald-100 text-gray-800 active:scale-[.98]">${o[0]}</button>`)}</div>`}
+  ${ph==="techfb"&&html`<div class=${"mt-4 rounded-2xl p-4 border "+(msg.ok?"bg-emerald-50 border-emerald-300":"bg-rose-50 border-rose-300")}><div class="text-sm font-semibold">${msg.ok?"✅ Keputusan tepat":"⚠️ Keputusan kurang tepat"}</div><p class="text-sm mt-1 text-gray-800">${msg.t}</p>
+   <button onClick=${()=>setPh("dal")} class="mt-3 w-full py-2.5 rounded-xl bg-amber-500 text-white font-semibold">Refleksi PAI →</button></div>`}
+  ${ph==="dal"&&html`<div class="mt-4"><div class="text-xs font-semibold text-amber-700 mb-2">FASE 3 · REFLEKSI PAI: dasar keputusanmu?</div>
+   ${C.dal.map((o,k)=>html`<button key=${k} onClick=${()=>{add(o[2]);setLog(l=>{const n=[...l];n[i]=[n[i][0],o[3]];return n});setMsg({ok:o[3]});setPh("fb")}} class="w-full text-left text-sm bg-white rounded-xl p-3 mb-2 border border-amber-200 text-gray-800 active:scale-[.98]">${o[1]}</button>`)}</div>`}
+  ${ph==="fb"&&html`<div class="mt-4 rounded-2xl p-4 bg-amber-50 border border-amber-300"><div class="text-sm font-semibold">${msg.ok?"🌙 Dalil tepat":"📖 Dalil kurang tepat"}</div>
+   <div class="mt-3 bg-white rounded-xl p-3 border border-amber-200"><p class="ar text-xl text-emerald-900">${AY[C.dal[0][0]].ar}</p><p class="text-sm italic text-gray-800 mt-2">${AY[C.dal[0][0]].id}</p><p class="text-xs font-semibold text-amber-700 mt-1">${AY[C.dal[0][0]].s}</p></div>
+   <p class="text-sm text-gray-800 mt-3">${C.fb}</p>
+   <button onClick=${()=>{setI(i+1);setPh("obs")}} class="mt-3 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">${i<2?"Kasus Berikutnya →":"Lihat Hasil Akhir"}</button></div>`}
+ </div></div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
